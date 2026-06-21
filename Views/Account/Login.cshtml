@@ -1,0 +1,257 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Sign In";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — HMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* ===== Full-screen hospital background ===== */
+        body {
+            min-height: 100vh;
+            background:
+                /* very subtle dark veil so the white card pops */
+                linear-gradient(135deg, rgba(20, 30, 48, 0.55) 0%, rgba(36, 59, 85, 0.45) 100%),
+                url('https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== Top brand bar (floating) ===== */
+        .top-brand {
+            position: absolute;
+            top: 28px; left: 36px;
+            display: flex; align-items: center; gap: 12px;
+            color: #fff;
+            z-index: 10;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .top-brand .logo {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-size: 18px;
+        }
+        .top-brand .name { font-size: 18px; font-weight: 600; line-height: 1.1; }
+        .top-brand .name small { display: block; font-size: 11px; opacity: 0.9; font-weight: 400; }
+
+        /* ===== Center glass card ===== */
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px) saturate(1.2);
+            -webkit-backdrop-filter: blur(18px) saturate(1.2);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            padding: 40px 36px;
+            color: #fff;
+            position: relative;
+            z-index: 5;
+        }
+
+        .login-card .icon-circle {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.35);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+            color: #fff;
+        }
+
+        .login-card h1 {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+        .login-card .subtitle {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.85;
+            margin-bottom: 32px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            opacity: 0.95;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        .form-input::placeholder { color: rgba(255,255,255,0.55); }
+        .form-input:focus {
+            background: rgba(255,255,255,0.22);
+            border-color: rgba(255,255,255,0.6);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.12);
+        }
+        /* Autofill fix for Chrome */
+        .form-input:-webkit-autofill,
+        .form-input:-webkit-autofill:hover,
+        .form-input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #fff;
+            -webkit-box-shadow: 0 0 0 1000px rgba(40,55,75,0.85) inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .show-pwd {
+            margin-top: 8px;
+            font-size: 12px;
+            opacity: 0.85;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .show-pwd input { cursor: pointer; }
+
+        .btn-signin {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #C74634 0%, #A53829 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(199,70,52,0.45);
+            margin-top: 8px;
+        }
+        .btn-signin:hover {
+            background: linear-gradient(135deg, #D45846 0%, #B34431 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(199,70,52,0.55);
+        }
+        .btn-signin:active { transform: translateY(0); }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.25);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== Footer ===== */
+        .login-footer {
+            position: absolute;
+            bottom: 24px;
+            left: 0; right: 0;
+            text-align: center;
+            color: rgba(255,255,255,0.85);
+            font-size: 12px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+            z-index: 5;
+        }
+
+        /* Responsive */
+        @@media (max-width: 480px) {
+            .top-brand { top: 16px; left: 20px; }
+            .top-brand .name { font-size: 15px; }
+            .top-brand .name small { font-size: 10px; }
+            .login-card { padding: 32px 24px; max-width: 100%; }
+            .login-card h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top-left brand -->
+    <div class="top-brand">
+        <div class="logo"><i class="fa-solid fa-stethoscope"></i></div>
+        <div class="name">HMS<small>Hospital Management Suite</small></div>
+    </div>
+
+    <!-- Center login card -->
+    <div class="login-card">
+        <div class="icon-circle">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h1>Welcome to Our Hospital</h1>
+        <p class="subtitle">Sign in to continue to the system</p>
+
+        <form method="post" asp-controller="Account" asp-action="Login">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-user"></i>&nbsp; Username</label>
+                <input type="text" name="username" class="form-input" placeholder="Enter your username" autofocus required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-lock"></i>&nbsp; Password</label>
+                <input type="password" name="password" id="pwdField" class="form-input" placeholder="Enter your password" required />
+                <label class="show-pwd">
+                    <input type="checkbox" onchange="document.getElementById('pwdField').type=this.checked?'text':'password'" />
+                    Show password
+                </label>
+            </div>
+
+            <button type="submit" class="btn-signin">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+
+        @if (TempData["Error"] != null) {
+            <div class="alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i> @TempData["Error"]
+            </div>
+        }
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+        © 2025 HMS Hospital · Rawalpindi, Pakistan · Caring for you, always.
+    </div>
+
+</body>
+</html>

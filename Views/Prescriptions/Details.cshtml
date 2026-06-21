@@ -1,0 +1,48 @@
+@model HMS.Models.Prescription
+@{ ViewData["Title"] = $"Prescription #{Model.PrescriptionID}"; }
+
+<div class="d-flex gap-1 mb-2">
+    <a asp-action="Index" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    <button onclick="window.print()" class="btn btn-primary"><i class="fa-solid fa-print"></i> Print</button>
+</div>
+
+<div class="card">
+    <div class="card-body" style="max-width:800px;margin:auto;">
+        <div style="text-align:center;border-bottom:2px solid var(--primary);padding-bottom:14px;margin-bottom:20px;">
+            <h2 style="margin:0;color:var(--primary);">HMS Hospital</h2>
+            <p class="text-muted mb-0" style="font-size:12px;">Rawalpindi, Pakistan · +92-51-1234567</p>
+            <h3 style="margin-top:14px;">PRESCRIPTION</h3>
+        </div>
+
+        <div class="form-row mb-2">
+            <div><b>Patient:</b> @Model.Patient?.FullName<br/>
+                <small class="text-muted">CNIC: @Model.Patient?.CNIC · Age: @Model.Patient?.Age yrs · @(Model.Patient?.Gender == "M" ? "Male" : (Model.Patient?.Gender == "F" ? "Female" : "Other"))</small></div>
+            <div><b>Doctor:</b> Dr. @Model.Doctor?.FullName<br/>
+                <small class="text-muted">@Model.Doctor?.Specialization</small></div>
+            <div><b>Prescription #:</b> @Model.PrescriptionID<br/>
+                <small class="text-muted">@Model.PrescribedDate.ToString("yyyy-MM-dd HH:mm")</small></div>
+        </div>
+
+        <p><b>Diagnosis:</b> @Model.Diagnosis</p>
+        @if (!string.IsNullOrEmpty(Model.Notes)) { <p><b>Notes:</b> @Model.Notes</p> }
+
+        <h4>Prescribed Medicines</h4>
+        <table class="table">
+            <thead><tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Duration</th><th>Qty</th></tr></thead>
+            <tbody>
+                @{ int i = 1; }
+                @foreach (var it in Model.Items) {
+                    <tr><td>@i</td><td>@it.Medicine?.MedName</td><td>@it.Dosage</td><td>@it.Duration</td><td>@it.Quantity</td></tr>
+                    i++;
+                }
+                @if (!Model.Items.Any()) { <tr><td colspan="5" class="text-muted text-center">No medicines.</td></tr> }
+            </tbody>
+        </table>
+
+        <div style="margin-top:60px;text-align:right;">
+            <div style="border-top:1px solid var(--text-primary);display:inline-block;padding-top:6px;min-width:220px;">
+                <small>Doctor's Signature</small>
+            </div>
+        </div>
+    </div>
+</div>

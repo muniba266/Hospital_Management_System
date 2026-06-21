@@ -1,0 +1,54 @@
+@model IEnumerable<HMS.Models.Admission>
+@{ ViewData["Title"] = "Admissions"; var status = ViewBag.Status as string ?? ""; }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Hospital Admissions</h3>
+            <div class="d-flex gap-1 align-center">
+                <form method="get" class="d-flex gap-1">
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="width:170px;">
+                        <option value="">All Statuses</option>
+                        <option value="Admitted"   selected="@(status=="Admitted"?"selected":null)">Admitted</option>
+                        <option value="Discharged" selected="@(status=="Discharged"?"selected":null)">Discharged</option>
+                        <option value="Transferred" selected="@(status=="Transferred"?"selected":null)">Transferred</option>
+                    </select>
+                </form>
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Admission</a>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Patient</th><th>Ward</th><th>Bed#</th><th>Admission Date</th><th>Discharge Date</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model) {
+                    <tr>
+                        <td><b>#@a.AdmissionID</b></td>
+                        <td>@a.Patient?.FullName</td>
+                        <td>@a.Ward?.WardName</td>
+                        <td>@(a.BedNumber?.ToString() ?? "-")</td>
+                        <td>@a.AdmissionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@(a.DischargeDate?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                        <td>@a.ReasonForAdmission</td>
+                        <td>
+                            @{ var cls = a.Status == "Admitted" ? "badge-warning" : (a.Status == "Discharged" ? "badge-active" : "badge-info"); }
+                            <span class="badge @cls">@a.Status</span>
+                        </td>
+                        <td class="text-end">
+                            @if (a.Status == "Admitted") {
+                                <form asp-action="Discharge" asp-route-id="@a.AdmissionID" method="post" style="display:inline;" data-confirm="Discharge this patient?">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-success btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Discharge</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="9" class="text-center text-muted" style="padding:30px;">No admissions.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

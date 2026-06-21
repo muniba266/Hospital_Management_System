@@ -1,0 +1,60 @@
+@model HMS.Models.Prescription
+@{ ViewData["Title"] = "New Prescription";
+   var patients = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Patients;
+   var doctors = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Doctors; }
+
+<div class="card">
+    <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-prescription"></i> &nbsp;New Prescription</h3>
+        <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a></div>
+    <div class="card-body">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="@(ViewData.ModelState.IsValid ? "display:none;" : "")"></div>
+
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Patient *</label>
+                    <select asp-for="PatientID" class="form-select" asp-items="patients" required><option value="">-- Select --</option></select></div>
+                <div class="form-group"><label class="form-label">Doctor *</label>
+                    <select asp-for="DoctorID" class="form-select" asp-items="doctors" required><option value="">-- Select --</option></select></div>
+                <div class="form-group"><label class="form-label">Date *</label>
+                    <input asp-for="PrescribedDate" type="datetime-local" class="form-control" required /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Diagnosis *</label>
+                <input asp-for="Diagnosis" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">Notes</label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+
+            <h4 style="margin-top:24px;">Medicines</h4>
+            <table class="table" id="itemsTable">
+                <thead><tr><th>Medicine</th><th>Dosage</th><th>Duration</th><th style="width:90px;">Qty</th><th></th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <button type="button" class="btn btn-secondary btn-sm mb-2" onclick="addRow()"><i class="fa-solid fa-plus"></i> Add Medicine</button>
+
+            <div class="mt-2">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Prescription</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const meds = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Medicines));
+    function addRow() {
+        const tb = document.querySelector('#itemsTable tbody');
+        const tr = document.createElement('tr');
+        let opts = '<option value="0">-- Select medicine --</option>';
+        meds.forEach(m => opts += `<option value="${m.id}">${m.name} (stock: ${m.qty})</option>`);
+        tr.innerHTML = `
+            <td><select name="medIds" class="form-select">${opts}</select></td>
+            <td><input name="dosages" class="form-control" placeholder="e.g. 1 tablet 3x/day" /></td>
+            <td><input name="durations" class="form-control" placeholder="e.g. 7 days" /></td>
+            <td><input name="qtys" type="number" class="form-control" value="1" min="1" /></td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()"><i class="fa-solid fa-trash"></i></button></td>`;
+        tb.appendChild(tr);
+    }
+    addRow(); // start with one row
+</script>
+}

@@ -1,0 +1,40 @@
+@{ ViewData["Title"] = "Doctor Workload"; var from = (DateTime)ViewBag.From; var to = (DateTime)ViewBag.To;
+   var stats = (System.Collections.IEnumerable)ViewBag.Stats; }
+
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="d-flex gap-1 align-center justify-between">
+            <h2 style="margin:0;font-size:20px;"><i class="fa-solid fa-user-doctor"></i> Doctor Workload</h2>
+            <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        </div>
+        <form method="get" class="d-flex gap-1 align-center mt-2">
+            <div class="form-group mb-0"><label class="form-label">From</label>
+                <input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="form-group mb-0"><label class="form-label">To</label>
+                <input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div style="align-self:end;"><button type="submit" class="btn btn-primary">Apply</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div style="overflow-x:auto;">
+        <table class="table">
+            <thead><tr><th>Doctor</th><th>Specialization</th><th>Department</th><th>Appointments</th><th>Prescriptions</th><th>Lab Tests</th></tr></thead>
+            <tbody>
+                @foreach (dynamic s in stats) {
+                    <tr>
+                        <td><b>Dr. @s.Doctor.FullName</b></td>
+                        <td>@s.Doctor.Specialization</td>
+                        <td>@(s.Doctor.Department?.DeptName ?? "-")</td>
+                        <td>@s.Appts</td>
+                        <td>@s.Prescs</td>
+                        <td>@s.Tests</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

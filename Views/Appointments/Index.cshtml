@@ -1,0 +1,60 @@
+@model IEnumerable<HMS.Models.Appointment>
+@{ ViewData["Title"] = "Appointments"; var status = ViewBag.Status as string ?? ""; var date = ViewBag.Date as DateTime?; }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Appointments</h3>
+            <div class="d-flex gap-1 align-center">
+                <form method="get" class="d-flex gap-1 align-center">
+                    <input type="date" name="date" value="@(date?.ToString("yyyy-MM-dd"))" class="form-control" style="width:160px;" onchange="this.form.submit()" />
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="width:160px;">
+                        <option value="">All Statuses</option>
+                        <option value="Scheduled" selected="@(status=="Scheduled"?"selected":null)">Scheduled</option>
+                        <option value="Completed" selected="@(status=="Completed"?"selected":null)">Completed</option>
+                        <option value="Cancelled" selected="@(status=="Cancelled"?"selected":null)">Cancelled</option>
+                        <option value="No-Show" selected="@(status=="No-Show"?"selected":null)">No-Show</option>
+                    </select>
+                </form>
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Appointment</a>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Date &amp; Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model) {
+                    <tr>
+                        <td><b>#@a.AppointmentID</b></td>
+                        <td>@a.AppointmentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@a.Patient?.FullName</td>
+                        <td>Dr. @a.Doctor?.FullName</td>
+                        <td>@a.Reason</td>
+                        <td>
+                            @{ var cls = a.Status switch { "Scheduled" => "badge-pending", "Completed" => "badge-active", "Cancelled" => "badge-inactive", _ => "badge-warning" }; }
+                            <span class="badge @cls">@a.Status</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@a.AppointmentID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i></a>
+                            @if (a.Status == "Scheduled") {
+                                <form asp-action="SetStatus" asp-route-id="@a.AppointmentID" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="status" value="Completed" />
+                                    <button type="submit" class="btn btn-success btn-sm" title="Mark Completed"><i class="fa-solid fa-check"></i></button>
+                                </form>
+                                <form asp-action="SetStatus" asp-route-id="@a.AppointmentID" method="post" style="display:inline;" data-confirm="Cancel this appointment?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="status" value="Cancelled" />
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">No appointments.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

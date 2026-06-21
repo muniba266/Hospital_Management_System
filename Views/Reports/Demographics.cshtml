@@ -1,0 +1,86 @@
+@{ ViewData["Title"] = "Patient Demographics";
+   var byGender = (System.Collections.IEnumerable)ViewBag.ByGender;
+   var byBlood  = (System.Collections.IEnumerable)ViewBag.ByBlood;
+   var byAge    = (System.Collections.IEnumerable)ViewBag.ByAge;
+   var total = (int)ViewBag.Total; }
+
+<div class="card mb-2">
+    <div class="card-body d-flex gap-1 align-center justify-between">
+        <h2 style="margin:0;font-size:20px;"><i class="fa-solid fa-chart-pie"></i> Patient Demographics</h2>
+        <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="kpi-card accent-blue mb-2">
+    <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+    <div class="kpi-label">Total Patients</div>
+    <div class="kpi-value">@total</div>
+</div>
+
+<div class="form-row">
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">By Gender</h3></div>
+        <div class="card-body"><canvas id="genderChart" height="180"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">By Age Group</h3></div>
+        <div class="card-body"><canvas id="ageChart" height="180"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">By Blood Group</h3></div>
+        <div class="card-body"><canvas id="bloodChart" height="180"></canvas></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const co = () => {
+        const dark = document.documentElement.getAttribute('data-theme')==='dark';
+        return { text: dark?'#E8E8E8':'#161513', grid: dark?'#2A2E36':'#E1E1E1' };
+    };
+    const colors = ['#1976D2','#E91E63','#7B1FA2','#00796B','#ED8B00','#2E7D32','#C74634','#5D4037'];
+
+    new Chart(document.getElementById('genderChart'), {
+        type: 'doughnut',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byGender).Select(x => (string)(x.Gender == "M" ? "Male" : (x.Gender == "F" ? "Female" : "Other"))))),
+            datasets: [{
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byGender).Select(x => (int)x.Count))),
+                backgroundColor: colors
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: co().text } } } }
+    });
+
+    new Chart(document.getElementById('ageChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byAge).Select(x => (string)x.Range))),
+            datasets: [{
+                label: 'Patients',
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byAge).Select(x => (int)x.Count))),
+                backgroundColor: '#C74634', borderRadius: 6
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: co().text } } },
+            scales: {
+                x: { ticks: { color: co().text }, grid: { color: co().grid } },
+                y: { ticks: { color: co().text }, grid: { color: co().grid }, beginAtZero: true }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('bloodChart'), {
+        type: 'pie',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byBlood).Select(x => (string)x.Blood))),
+            datasets: [{
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)byBlood).Select(x => (int)x.Count))),
+                backgroundColor: colors
+            }]
+        },
+        options: { plugins: { legend: { labels: { color: co().text } } } }
+    });
+</script>
+}

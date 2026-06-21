@@ -1,0 +1,73 @@
+@model IEnumerable<HMS.Models.Patient>
+@using HMS.Helpers
+@{
+    ViewData["Title"] = "Patients";
+    var role = Context.Session.GetRole();
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div>
+                <h3 style="margin:0;font-size:18px;">Patient Records</h3>
+                <p class="text-muted mb-0" style="font-size:12px;">@Model.Count() patient(s) registered</p>
+            </div>
+            <div class="d-flex gap-1 align-center">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" class="table-search" data-target="#patientsTable" placeholder="Search by name, CNIC, phone..." />
+                </div>
+                @if (role == "Admin" || role == "Receptionist") {
+                    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Patient</a>
+                }
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="table" id="patientsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>CNIC</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Blood</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model) {
+                    <tr>
+                        <td><b>#@p.PatientID</b></td>
+                        <td>@p.FullName</td>
+                        <td><code style="font-size:12px;">@p.CNIC</code></td>
+                        <td>@p.Age</td>
+                        <td>@(p.Gender == "M" ? "Male" : (p.Gender == "F" ? "Female" : "Other"))</td>
+                        <td>@p.BloodGroup</td>
+                        <td>@p.ContactNumber</td>
+                        <td><span class="badge @(p.Status == "Active" ? "badge-active" : "badge-inactive")">@p.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@p.PatientID" class="btn btn-secondary btn-sm" title="View"><i class="fa-solid fa-eye"></i></a>
+                            @if (role == "Admin" || role == "Receptionist") {
+                                <a asp-action="Edit" asp-route-id="@p.PatientID" class="btn btn-secondary btn-sm" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                            }
+                            @if (role == "Admin") {
+                                <form asp-action="Delete" asp-route-id="@p.PatientID" method="post" style="display:inline;" data-confirm="Delete patient @p.FullName?">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) {
+                    <tr><td colspan="9" class="text-center text-muted" style="padding:40px;">No patients found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

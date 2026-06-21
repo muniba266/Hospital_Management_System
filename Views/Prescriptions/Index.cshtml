@@ -1,0 +1,38 @@
+@model IEnumerable<HMS.Models.Prescription>
+@using HMS.Helpers
+@{ ViewData["Title"] = "Prescriptions"; var role = Context.Session.GetRole(); }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Prescriptions</h3>
+            <div class="d-flex gap-1 align-center">
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                @if (role == "Admin" || role == "Doctor") {
+                    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Prescription</a>
+                }
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Items</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model) {
+                    <tr>
+                        <td><b>#@p.PrescriptionID</b></td>
+                        <td>@p.PrescribedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@p.Patient?.FullName</td>
+                        <td>Dr. @p.Doctor?.FullName</td>
+                        <td>@p.Diagnosis</td>
+                        <td>@p.Items.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@p.PrescriptionID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-eye"></i> View</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">No prescriptions.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+@model IEnumerable<HMS.Models.Bill>
+@{ ViewData["Title"] = "Revenue Report"; var from = (DateTime)ViewBag.From; var to = (DateTime)ViewBag.To;
+   var total = (decimal)ViewBag.TotalRevenue; var paid = (decimal)ViewBag.PaidRevenue; }
+
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="d-flex gap-1 align-center justify-between">
+            <h2 style="margin:0;font-size:20px;"><i class="fa-solid fa-money-bill-trend-up"></i> Revenue</h2>
+            <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        </div>
+        <form method="get" class="d-flex gap-1 align-center mt-2" style="flex-wrap:wrap;">
+            <div class="form-group mb-0"><label class="form-label">From</label>
+                <input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="form-group mb-0"><label class="form-label">To</label>
+                <input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div style="align-self:end;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply</button>
+                <a asp-action="ExportRevenueExcel" asp-route-from="@from.ToString("yyyy-MM-dd")" asp-route-to="@to.ToString("yyyy-MM-dd")" class="btn btn-success"><i class="fa-solid fa-file-excel"></i> Excel</a>
+                <a asp-action="ExportRevenuePdf" asp-route-from="@from.ToString("yyyy-MM-dd")" asp-route-to="@to.ToString("yyyy-MM-dd")" class="btn btn-danger"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="kpi-grid mb-2">
+    <div class="kpi-card accent-blue"><div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+        <div class="kpi-label">Bills</div><div class="kpi-value">@Model.Count()</div></div>
+    <div class="kpi-card accent-green"><div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="kpi-label">Total Billed</div><div class="kpi-value" style="font-size:20px;">PKR @total.ToString("N0")</div></div>
+    <div class="kpi-card accent-teal"><div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="kpi-label">Collected</div><div class="kpi-value" style="font-size:20px;">PKR @paid.ToString("N0")</div></div>
+    <div class="kpi-card accent-amber"><div class="kpi-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="kpi-label">Outstanding</div><div class="kpi-value" style="font-size:20px;">PKR @((total-paid).ToString("N0"))</div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div style="overflow-x:auto;">
+        <table class="table">
+            <thead><tr><th>Bill #</th><th>Date</th><th>Patient</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var b in Model) {
+                    var cls = b.PaidStatus == "Paid" ? "badge-paid" : (b.PaidStatus == "Partial" ? "badge-partial" : "badge-unpaid");
+                    <tr>
+                        <td><b>#@b.BillID</b></td>
+                        <td>@b.BillDate.ToString("yyyy-MM-dd")</td>
+                        <td>@b.Patient?.FullName</td>
+                        <td>PKR @b.TotalAmount.ToString("N0")</td>
+                        <td>PKR @b.PaidAmount.ToString("N0")</td>
+                        <td>PKR @b.Balance.ToString("N0")</td>
+                        <td><span class="badge @cls">@b.PaidStatus</span></td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">No bills in this period.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

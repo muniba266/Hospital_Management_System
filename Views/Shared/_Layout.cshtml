@@ -1,0 +1,186 @@
+@using HMS.Helpers
+@{
+    var session = Context.Session;
+    var role = session.GetRole() ?? "";
+    var fullName = session.GetFullName() ?? "";
+    string Title = ViewData["Title"]?.ToString() ?? "Dashboard";
+
+    // Build breadcrumbs from route values
+    var ctrl = (Context.Request.RouteValues["controller"] ?? "").ToString();
+    var action = (Context.Request.RouteValues["action"] ?? "").ToString();
+    string ctrlDisplay = ctrl switch {
+        "Dashboard" => "Dashboard",
+        "Patients" => "Patients",
+        "Doctors" => "Doctors",
+        "Departments" => "Departments",
+        "Staff" => "Staff",
+        "Appointments" => "Appointments",
+        "Wards" => "Wards & Beds",
+        "Admissions" => "Admissions",
+        "Bills" => "Billing",
+        "Medicines" => "Pharmacy",
+        "Prescriptions" => "Prescriptions",
+        "LabTests" => "Lab Tests",
+        "Reports" => "Reports",
+        "Audit" => "Audit Logs",
+        "Users" => "Users",
+        "Account" => "Account",
+        _ => ctrl
+    };
+    string actionDisplay = action switch {
+        "Index" => "All",
+        "Create" => "New",
+        "Edit" => "Edit",
+        "Details" => "Details",
+        "Profile" => "Profile",
+        "Login" => "Login",
+        "AccessDenied" => "Access Denied",
+        "Appointments" => "Appointments",
+        "Revenue" => "Revenue",
+        "LowStock" => "Pharmacy Alerts",
+        "DoctorWorkload" => "Doctor Workload",
+        "Demographics" => "Demographics",
+        _ => action
+    };
+    bool isDashboard = ctrl == "Dashboard" && action == "Index";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Title — HMS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+</head>
+<body>
+    @* Hidden anti-forgery token form for mark-as-read *@
+    <form id="afForm" style="display:none;">@Html.AntiForgeryToken()</form>
+
+    <div class="app-shell">
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">H</div>
+                <div class="name">HMS<small>Hospital Suite</small></div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-section">Main</li>
+                <li><a asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+
+                <li class="nav-section">Records</li>
+                @if (role == "Admin" || role == "Doctor" || role == "Receptionist") {
+                    <li><a asp-controller="Patients" asp-action="Index"><i class="fa-solid fa-user-injured"></i> Patients</a></li>
+                }
+                @if (role == "Admin" || role == "Receptionist") {
+                    <li><a asp-controller="Doctors" asp-action="Index"><i class="fa-solid fa-user-doctor"></i> Doctors</a></li>
+                }
+                @if (role == "Admin") {
+                    <li><a asp-controller="Departments" asp-action="Index"><i class="fa-solid fa-building"></i> Departments</a></li>
+                    <li><a asp-controller="Staff" asp-action="Index"><i class="fa-solid fa-people-group"></i> Staff</a></li>
+                }
+
+                <li class="nav-section">Operations</li>
+                @if (role == "Admin" || role == "Doctor" || role == "Receptionist") {
+                    <li><a asp-controller="Appointments" asp-action="Index"><i class="fa-solid fa-calendar-check"></i> Appointments</a></li>
+                }
+                @if (role == "Admin" || role == "Receptionist") {
+                    <li><a asp-controller="Wards" asp-action="Index"><i class="fa-solid fa-bed"></i> Wards &amp; Beds</a></li>
+                    <li><a asp-controller="Admissions" asp-action="Index"><i class="fa-solid fa-clipboard-list"></i> Admissions</a></li>
+                    <li><a asp-controller="Bills" asp-action="Index"><i class="fa-solid fa-file-invoice-dollar"></i> Billing</a></li>
+                }
+
+                <li class="nav-section">Clinical</li>
+                @if (role == "Admin" || role == "Pharmacist") {
+                    <li><a asp-controller="Medicines" asp-action="Index"><i class="fa-solid fa-pills"></i> Pharmacy</a></li>
+                }
+                @if (role == "Admin" || role == "Doctor" || role == "Pharmacist") {
+                    <li><a asp-controller="Prescriptions" asp-action="Index"><i class="fa-solid fa-prescription"></i> Prescriptions</a></li>
+                }
+                @if (role == "Admin" || role == "Doctor") {
+                    <li><a asp-controller="LabTests" asp-action="Index"><i class="fa-solid fa-flask-vial"></i> Lab Tests</a></li>
+                }
+
+                <li class="nav-section">Insights</li>
+                @if (role == "Admin" || role == "Doctor") {
+                    <li><a asp-controller="Reports" asp-action="Index"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+                }
+                @if (role == "Admin") {
+                    <li><a asp-controller="Audit" asp-action="Index"><i class="fa-solid fa-clipboard-check"></i> Audit Logs</a></li>
+                    <li><a asp-controller="Users" asp-action="Index"><i class="fa-solid fa-users-gear"></i> Users</a></li>
+                }
+                <li><a asp-controller="Account" asp-action="Profile"><i class="fa-solid fa-gear"></i> Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- ================= HEADER (gradient) ================= -->
+        <header class="app-header">
+            <h1>@Title</h1>
+            <div class="header-right">
+                <button class="notif-btn" id="notifBtn" title="Notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                </button>
+                <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <span class="role-badge">@role</span>
+                <span class="user-info"><i class="fa-solid fa-user-circle"></i> @fullName</span>
+                <a asp-controller="Account" asp-action="Logout" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+
+            <!-- Notification dropdown -->
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span><i class="fa-solid fa-bell"></i> Notifications</span>
+                    <button class="notif-mark-all" type="button">Mark all read</button>
+                </div>
+                <div id="notifList"></div>
+            </div>
+        </header>
+
+        <!-- ================= MAIN ================= -->
+        <main class="app-main">
+            @* Breadcrumb (skip on dashboard since it's the root) *@
+            @if (!isDashboard && ctrl != "Account")
+            {
+                <nav class="breadcrumb">
+                    <a asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-house"></i> Home</a>
+                    <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+                    @if (action == "Index") {
+                        <span class="current">@ctrlDisplay</span>
+                    } else {
+                        <a asp-controller="@ctrl" asp-action="Index">@ctrlDisplay</a>
+                        <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+                        <span class="current">@actionDisplay</span>
+                    }
+                </nav>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    @if (TempData["Success"] != null) { <input type="hidden" id="tempSuccess" value="@TempData["Success"]" /> }
+    @if (TempData["Error"]   != null) { <input type="hidden" id="tempError"   value="@TempData["Error"]"   /> }
+    @if (TempData["Info"]    != null) { <input type="hidden" id="tempInfo"    value="@TempData["Info"]"    /> }
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        (function() {
+            const path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.nav-list a').forEach(a => {
+                const href = (a.getAttribute('href') || '').toLowerCase();
+                if (href && href !== '/' && path.startsWith(href)) a.classList.add('active');
+            });
+        })();
+    </script>
+</body>
+</html>

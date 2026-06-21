@@ -1,0 +1,368 @@
+@using HMS.Helpers
+@{
+    ViewData["Title"] = "Dashboard";
+    var role = ViewBag.Role as string ?? "";
+    var fullName = Context.Session.GetFullName();
+}
+
+<!-- Welcome banner -->
+<div class="welcome-banner">
+    <div>
+        <h2>Welcome, @fullName!</h2>
+        <p class="text-secondary mb-0" style="font-size:13px;">
+            @{
+                string roleMsg = role switch {
+                    "Admin"        => "Here's the hospital overview",
+                    "Doctor"       => "Here's your clinical activity",
+                    "Receptionist" => "Here's today's front-desk overview",
+                    "Pharmacist"   => "Here's your pharmacy overview",
+                    _ => "Here's what's happening today"
+                };
+            }
+            @roleMsg, @DateTime.Now.ToString("dddd, MMMM dd, yyyy").
+        </p>
+    </div>
+    <div class="d-flex gap-1">
+        @if (role == "Admin" || role == "Receptionist") {
+            <a asp-controller="Patients" asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Patient</a>
+            <a asp-controller="Appointments" asp-action="Create" class="btn btn-secondary"><i class="fa-solid fa-calendar-plus"></i> New Appointment</a>
+        }
+        @if (role == "Doctor") {
+            <a asp-controller="Prescriptions" asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-prescription"></i> New Prescription</a>
+            <a asp-controller="LabTests" asp-action="Create" class="btn btn-secondary"><i class="fa-solid fa-flask-vial"></i> Order Lab Test</a>
+        }
+        @if (role == "Pharmacist") {
+            <a asp-controller="Medicines" asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Medicine</a>
+            <a asp-controller="Medicines" asp-action="Index" asp-route-filter="low" class="btn btn-secondary"><i class="fa-solid fa-triangle-exclamation"></i> Low Stock</a>
+        }
+    </div>
+</div>
+
+@if (role == "Admin")
+{
+    <!-- Admin sees the full hospital overview -->
+    <div class="kpi-grid">
+        <a class="kpi-card var-blue" asp-controller="Patients" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="kpi-label">Active Patients</div>
+                <div class="kpi-value">@ViewBag.PatientCount</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> View all</div>
+            <i class="fa-solid fa-user-injured kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-green" asp-controller="Doctors" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-user-doctor"></i></div>
+                <div class="kpi-label">Doctors</div>
+                <div class="kpi-value">@ViewBag.DoctorCount</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Manage staff</div>
+            <i class="fa-solid fa-user-doctor kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-purple" asp-controller="Appointments" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-label">Today's Appts</div>
+                <div class="kpi-value">@ViewBag.TodayAppts</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Schedule</div>
+            <i class="fa-solid fa-calendar-check kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-teal" asp-controller="Wards" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-bed"></i></div>
+                <div class="kpi-label">Beds Available</div>
+                <div class="kpi-value">@ViewBag.BedsAvailable<small> / @ViewBag.TotalBeds</small></div></div>
+            <div class="kpi-trend">@ViewBag.AdmittedCount admitted</div>
+            <i class="fa-solid fa-bed kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-amber" asp-controller="Medicines" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-pills"></i></div>
+                <div class="kpi-label">Low Stock</div>
+                <div class="kpi-value">@ViewBag.LowStockCount</div></div>
+            <div class="kpi-trend">@(((int)ViewBag.LowStockCount) > 0 ? "Needs reorder!" : "Inventory OK")</div>
+            <i class="fa-solid fa-pills kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-red" asp-controller="Bills" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-sack-dollar"></i></div>
+                <div class="kpi-label">Revenue (MTD)</div>
+                <div class="kpi-value" style="font-size:20px;">PKR @(((decimal)ViewBag.RevenueMTD).ToString("N0"))</div></div>
+            <div class="kpi-trend">This month, paid</div>
+            <i class="fa-solid fa-file-invoice-dollar kpi-bg-icon"></i>
+        </a>
+    </div>
+}
+else if (role == "Doctor")
+{
+    <!-- Doctor sees their own clinical work -->
+    <div class="kpi-grid cols-5">
+        <a class="kpi-card var-blue" asp-controller="Appointments" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-label">Today's Appts</div>
+                <div class="kpi-value">@ViewBag.TodayAppts</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> View schedule</div>
+            <i class="fa-solid fa-calendar-check kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-purple" asp-controller="Appointments" asp-action="Index" asp-route-status="Scheduled">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-clock"></i></div>
+                <div class="kpi-label">Pending Appts</div>
+                <div class="kpi-value">@(ViewBag.MyPendingAppts ?? 0)</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Upcoming</div>
+            <i class="fa-solid fa-clock kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-green" asp-controller="Patients" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="kpi-label">My Patients</div>
+                <div class="kpi-value">@(ViewBag.MyPatientsCount ?? 0)</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Lifetime</div>
+            <i class="fa-solid fa-user-injured kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-amber" asp-controller="Prescriptions" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-prescription"></i></div>
+                <div class="kpi-label">My Prescriptions</div>
+                <div class="kpi-value">@(ViewBag.MyPrescriptions ?? 0)</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> View all</div>
+            <i class="fa-solid fa-prescription kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-teal" asp-controller="LabTests" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-flask-vial"></i></div>
+                <div class="kpi-label">Lab Tests Ordered</div>
+                <div class="kpi-value">@(ViewBag.MyLabTests ?? 0)</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> View all</div>
+            <i class="fa-solid fa-flask-vial kpi-bg-icon"></i>
+        </a>
+    </div>
+}
+else if (role == "Pharmacist")
+{
+    <!-- Pharmacist sees inventory-focused KPIs -->
+    <div class="kpi-grid cols-5">
+        <a class="kpi-card var-blue" asp-controller="Medicines" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-pills"></i></div>
+                <div class="kpi-label">Total Medicines</div>
+                <div class="kpi-value">@(ViewBag.TotalMeds ?? 0)</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Inventory</div>
+            <i class="fa-solid fa-pills kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-amber" asp-controller="Medicines" asp-action="Index" asp-route-filter="low">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="kpi-label">Low Stock</div>
+                <div class="kpi-value">@ViewBag.LowStockCount</div></div>
+            <div class="kpi-trend">@(((int)ViewBag.LowStockCount) > 0 ? "Reorder needed" : "Stock OK")</div>
+            <i class="fa-solid fa-triangle-exclamation kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-red" asp-controller="Medicines" asp-action="Index" asp-route-filter="expired">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div class="kpi-label">Expired</div>
+                <div class="kpi-value">@(ViewBag.ExpiredCount ?? 0)</div></div>
+            <div class="kpi-trend">Remove from stock</div>
+            <i class="fa-solid fa-circle-xmark kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-purple" asp-controller="Medicines" asp-action="Index" asp-route-filter="expiring">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-calendar-xmark"></i></div>
+                <div class="kpi-label">Near Expiry (30d)</div>
+                <div class="kpi-value">@(ViewBag.NearExpiryCount ?? 0)</div></div>
+            <div class="kpi-trend">Within 30 days</div>
+            <i class="fa-solid fa-calendar-xmark kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-green" asp-controller="Medicines" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-sack-dollar"></i></div>
+                <div class="kpi-label">Inventory Value</div>
+                <div class="kpi-value" style="font-size:18px;">PKR @(((decimal)(ViewBag.InventoryValue ?? 0m)).ToString("N0"))</div></div>
+            <div class="kpi-trend">Total stock value</div>
+            <i class="fa-solid fa-sack-dollar kpi-bg-icon"></i>
+        </a>
+    </div>
+}
+else if (role == "Receptionist")
+{
+    <!-- Receptionist sees front-desk operations -->
+    <div class="kpi-grid">
+        <a class="kpi-card var-blue" asp-controller="Patients" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="kpi-label">Active Patients</div>
+                <div class="kpi-value">@ViewBag.PatientCount</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> View all</div>
+            <i class="fa-solid fa-user-injured kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-purple" asp-controller="Appointments" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-label">Today's Appts</div>
+                <div class="kpi-value">@ViewBag.TodayAppts</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Schedule</div>
+            <i class="fa-solid fa-calendar-check kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-teal" asp-controller="Wards" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-bed"></i></div>
+                <div class="kpi-label">Beds Available</div>
+                <div class="kpi-value">@ViewBag.BedsAvailable<small> / @ViewBag.TotalBeds</small></div></div>
+            <div class="kpi-trend">@ViewBag.AdmittedCount admitted</div>
+            <i class="fa-solid fa-bed kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-amber" asp-controller="Bills" asp-action="Index" asp-route-status="Unpaid">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="kpi-label">Unpaid Bills</div>
+                <div class="kpi-value">@(ViewBag.UnpaidBills ?? 0)</div></div>
+            <div class="kpi-trend">Awaiting payment</div>
+            <i class="fa-solid fa-file-invoice-dollar kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-red" asp-controller="Bills" asp-action="Index">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div class="kpi-label">Outstanding</div>
+                <div class="kpi-value" style="font-size:20px;">PKR @(((decimal)(ViewBag.OutstandingAmount ?? 0m)).ToString("N0"))</div></div>
+            <div class="kpi-trend">Total balance due</div>
+            <i class="fa-solid fa-hourglass-half kpi-bg-icon"></i>
+        </a>
+        <a class="kpi-card var-green" asp-controller="Admissions" asp-action="Index" asp-route-status="Admitted">
+            <div><div class="kpi-icon-top"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div class="kpi-label">Admitted</div>
+                <div class="kpi-value">@ViewBag.AdmittedCount</div></div>
+            <div class="kpi-trend"><i class="fa-solid fa-arrow-right"></i> Manage</div>
+            <i class="fa-solid fa-clipboard-list kpi-bg-icon"></i>
+        </a>
+    </div>
+}
+
+<!-- Charts row 1 -->
+<div class="form-row mb-3">
+    <div class="card" style="grid-column: span 2;">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> &nbsp;
+                @(role == "Doctor" ? "My Appointments — Last 7 Days" : "Appointments — Last 7 Days")
+            </h3>
+        </div>
+        <div class="card-body"><canvas id="apptChart" height="100"></canvas></div>
+    </div>
+    @if (role != "Pharmacist") {
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa-solid fa-venus-mars"></i> &nbsp;Patients by Gender</h3>
+            </div>
+            <div class="card-body"><canvas id="genderChart" height="180"></canvas></div>
+        </div>
+    } else {
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> &nbsp;Stock Summary</h3>
+            </div>
+            <div class="card-body"><canvas id="stockChart" height="180"></canvas></div>
+        </div>
+    }
+</div>
+
+<!-- Charts row 2 (Admin/Receptionist only) -->
+@if (role == "Admin" || role == "Receptionist")
+{
+    <div class="form-row mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa-solid fa-money-bill-trend-up"></i> &nbsp;Revenue — Last 6 Months</h3>
+            </div>
+            <div class="card-body"><canvas id="revenueChart" height="180"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa-solid fa-bed-pulse"></i> &nbsp;Ward Occupancy</h3>
+            </div>
+            <div class="card-body"><canvas id="wardChart" height="180"></canvas></div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+    const PRIMARY = '#C74634';
+    const ROLE = '@role';
+
+    function commonOptions() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return { text: isDark ? '#E8E8E8' : '#161513', grid: isDark ? '#2A2E36' : '#E1E1E1' };
+    }
+
+    let charts = {};
+
+    async function loadAll() {
+        const a = await (await fetch('/Dashboard/AppointmentsByDay')).json();
+        charts.appt = makeChart('apptChart', {
+            type: 'line',
+            data: { labels: a.labels, datasets: [{
+                label: 'Appointments', data: a.values,
+                borderColor: PRIMARY, backgroundColor: 'rgba(199,70,52,0.12)',
+                fill: true, tension: 0.35, pointBackgroundColor: PRIMARY, pointRadius: 5
+            }]}
+        });
+
+        if (ROLE !== 'Pharmacist') {
+            const g = await (await fetch('/Dashboard/PatientsByGender')).json();
+            charts.gender = makeChart('genderChart', {
+                type: 'doughnut',
+                data: { labels: g.labels, datasets: [{
+                    data: g.values, backgroundColor: ['#1976D2','#E91E63','#7B1FA2'],
+                    borderWidth: 2,
+                    borderColor: getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+                }]}
+            });
+        } else {
+            // Pharmacy: stock pie chart
+            charts.stock = makeChart('stockChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['OK', 'Low Stock', 'Near Expiry', 'Expired'],
+                    datasets: [{
+                        data: [
+                            @((ViewBag.TotalMeds ?? 0) is int t ? Math.Max(0, t - ((int)(ViewBag.LowStockCount ?? 0)) - ((int)(ViewBag.NearExpiryCount ?? 0)) - ((int)(ViewBag.ExpiredCount ?? 0))) : 0),
+                            @(ViewBag.LowStockCount ?? 0),
+                            @(ViewBag.NearExpiryCount ?? 0),
+                            @(ViewBag.ExpiredCount ?? 0)
+                        ],
+                        backgroundColor: ['#2E7D32','#F57C00','#7B1FA2','#C62828'],
+                        borderWidth: 2,
+                        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+                    }]
+                }
+            });
+        }
+
+        if (ROLE === 'Admin' || ROLE === 'Receptionist') {
+            const r = await (await fetch('/Dashboard/RevenueByMonth')).json();
+            charts.rev = makeChart('revenueChart', {
+                type: 'bar',
+                data: { labels: r.labels, datasets: [{
+                    label: 'Revenue (PKR)', data: r.values,
+                    backgroundColor: PRIMARY, borderRadius: 6
+                }]}
+            });
+
+            const w = await (await fetch('/Dashboard/WardOccupancy')).json();
+            charts.ward = makeChart('wardChart', {
+                type: 'bar',
+                data: { labels: w.labels, datasets: [
+                    { label: 'Occupied', data: w.occupied, backgroundColor: '#ED8B00', borderRadius: 4 },
+                    { label: 'Available', data: w.available, backgroundColor: '#2E7D32', borderRadius: 4 }
+                ]},
+                options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+        }
+    }
+
+    function makeChart(id, cfg) {
+        const ctx = document.getElementById(id);
+        if (!ctx) return null;
+        if (charts[id]) charts[id].destroy();
+        const co = commonOptions();
+        cfg.options = Object.assign({
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: co.text, font: { size: 12 } } } },
+            scales: cfg.options?.scales || {
+                x: { ticks: { color: co.text }, grid: { color: co.grid } },
+                y: { ticks: { color: co.text }, grid: { color: co.grid }, beginAtZero: true }
+            }
+        }, cfg.options || {});
+        if (cfg.options?.scales) {
+            for (const k of Object.keys(cfg.options.scales)) {
+                const s = cfg.options.scales[k];
+                s.ticks = Object.assign({ color: co.text }, s.ticks || {});
+                s.grid  = Object.assign({ color: co.grid }, s.grid  || {});
+            }
+        }
+        return new Chart(ctx.getContext('2d'), cfg);
+    }
+
+    window.refreshDashboardCharts = loadAll;
+    loadAll();
+</script>
+}

@@ -1,0 +1,46 @@
+@model IEnumerable<HMS.Models.LabTest>
+@{ ViewData["Title"] = "Lab Tests"; var status = ViewBag.Status as string ?? ""; }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Laboratory Tests</h3>
+            <div class="d-flex gap-1 align-center">
+                <form method="get">
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="width:160px;">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" selected="@(status=="Pending"?"selected":null)">Pending</option>
+                        <option value="In Progress" selected="@(status=="In Progress"?"selected":null)">In Progress</option>
+                        <option value="Completed" selected="@(status=="Completed"?"selected":null)">Completed</option>
+                        <option value="Cancelled" selected="@(status=="Cancelled"?"selected":null)">Cancelled</option>
+                    </select>
+                </form>
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Order Test</a>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Test</th><th>Cost</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model) {
+                    var cls = l.Status switch { "Pending" => "badge-pending", "In Progress" => "badge-warning", "Completed" => "badge-active", _ => "badge-inactive" };
+                    <tr>
+                        <td><b>#@l.TestID</b></td>
+                        <td>@l.TestDate.ToString("yyyy-MM-dd")</td>
+                        <td>@l.Patient?.FullName</td>
+                        <td>Dr. @l.Doctor?.FullName</td>
+                        <td>@l.TestName</td>
+                        <td>PKR @l.Cost.ToString("N0")</td>
+                        <td><span class="badge @cls">@l.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@l.TestID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i> Update</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted" style="padding:30px;">No lab tests.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

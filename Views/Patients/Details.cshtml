@@ -1,0 +1,80 @@
+@model HMS.Models.Patient
+@{ ViewData["Title"] = $"Patient: {Model.FullName}"; }
+
+<div class="form-row mb-2">
+    <!-- Left: Profile card -->
+    <div class="card" style="grid-column: span 1;">
+        <div class="card-body text-center">
+            <div style="width:90px;height:90px;border-radius:50%;background:var(--primary-light);color:var(--primary);font-size:42px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <h2 style="margin:0;font-size:20px;">@Model.FullName</h2>
+            <p class="text-muted mb-2">@Model.Age years · @(Model.Gender == "M" ? "Male" : (Model.Gender == "F" ? "Female" : "Other"))</p>
+
+            <div style="text-align:left;border-top:1px solid var(--border-light);padding-top:14px;">
+                <p class="mb-1"><b><i class="fa-solid fa-id-card"></i> CNIC:</b> @Model.CNIC</p>
+                <p class="mb-1"><b><i class="fa-solid fa-droplet"></i> Blood:</b> @Model.BloodGroup</p>
+                <p class="mb-1"><b><i class="fa-solid fa-phone"></i> Phone:</b> @Model.ContactNumber</p>
+                <p class="mb-1"><b><i class="fa-solid fa-envelope"></i> Email:</b> @(Model.Email ?? "-")</p>
+                <p class="mb-1"><b><i class="fa-solid fa-house"></i> Address:</b> @(Model.Address ?? "-")</p>
+                <p class="mb-1"><b><i class="fa-solid fa-truck-medical"></i> Emergency:</b> @(Model.EmergencyContact ?? "-")</p>
+                <p class="mb-0 mt-2"><b>Medical History:</b><br/>@(Model.MedicalHistory ?? "—")</p>
+            </div>
+            <a asp-action="Edit" asp-route-id="@Model.PatientID" class="btn btn-primary w-100 mt-2"><i class="fa-solid fa-pen"></i> Edit Profile</a>
+            <a asp-action="Index" class="btn btn-secondary w-100 mt-1"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        </div>
+    </div>
+
+    <!-- Right: Activity stats -->
+    <div style="grid-column: span 2;">
+        <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kpi-card accent-blue"><div class="kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-label">Appointments</div>
+                <div class="kpi-value">@Model.Appointments.Count</div></div>
+            <div class="kpi-card accent-purple"><div class="kpi-icon"><i class="fa-solid fa-bed-pulse"></i></div>
+                <div class="kpi-label">Admissions</div>
+                <div class="kpi-value">@Model.Admissions.Count</div></div>
+            <div class="kpi-card accent-amber"><div class="kpi-icon"><i class="fa-solid fa-prescription"></i></div>
+                <div class="kpi-label">Prescriptions</div>
+                <div class="kpi-value">@Model.Prescriptions.Count</div></div>
+            <div class="kpi-card accent-teal"><div class="kpi-icon"><i class="fa-solid fa-flask-vial"></i></div>
+                <div class="kpi-label">Lab Tests</div>
+                <div class="kpi-value">@Model.LabTests.Count</div></div>
+        </div>
+
+        <!-- Timeline of activity -->
+        <div class="card">
+            <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-timeline"></i> &nbsp;Medical Timeline</h3></div>
+            <div class="card-body">
+                @{
+                    var events = new List<(DateTime when, string type, string text, string icon, string color)>();
+                    events.Add((Model.RegistrationDate, "Registered", "Registered as patient", "fa-user-plus", "info"));
+                    foreach (var a in Model.Appointments) events.Add((a.AppointmentDate, "Appointment", $"With {a.Doctor?.FullName} — {a.Status}", "fa-calendar-check", "info"));
+                    foreach (var ad in Model.Admissions) events.Add((ad.AdmissionDate, "Admission", $"Admitted to {ad.Ward?.WardName} — {ad.ReasonForAdmission}", "fa-bed-pulse", "warning"));
+                    foreach (var pr in Model.Prescriptions) events.Add((pr.PrescribedDate, "Prescription", $"By {pr.Doctor?.FullName} — {pr.Diagnosis}", "fa-prescription", "info"));
+                    foreach (var lt in Model.LabTests) events.Add((lt.TestDate, "Lab Test", $"{lt.TestName} — {lt.Status}", "fa-flask-vial", "info"));
+                    foreach (var b in Model.Bills) events.Add((b.BillDate, "Bill", $"PKR {b.TotalAmount:N0} — {b.PaidStatus}", "fa-file-invoice-dollar", b.PaidStatus == "Paid" ? "success" : "warning"));
+                    events = events.OrderByDescending(e => e.when).ToList();
+                }
+                @if (!events.Any()) {
+                    <p class="text-muted text-center" style="padding:30px;">No activity yet for this patient.</p>
+                } else {
+                    <div style="border-left: 2px solid var(--border-light); padding-left: 24px; margin-left: 12px;">
+                    @foreach (var ev in events) {
+                        <div style="position:relative; padding-bottom: 16px;">
+                            <div style="position:absolute;left:-34px;top:2px;width:32px;height:32px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:13px;">
+                                <i class="fa-solid @ev.icon"></i>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <b>@ev.type</b>
+                                <span class="text-muted" style="font-size:12px;">— @ev.when.ToString("yyyy-MM-dd HH:mm")</span>
+                            </div>
+                            <div class="text-secondary" style="font-size:13px;">@ev.text</div>
+                        </div>
+                    }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

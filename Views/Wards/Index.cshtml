@@ -1,0 +1,62 @@
+@model IEnumerable<HMS.Models.Ward>
+@using HMS.Helpers
+@{ ViewData["Title"] = "Wards & Beds"; var role = Context.Session.GetRole(); }
+
+<div class="kpi-grid mb-2">
+    @{ var totalCap = Model.Sum(w => w.Capacity); var totalOcc = Model.Sum(w => w.OccupiedBeds); var occPct = totalCap == 0 ? 0 : (int)Math.Round(100.0 * totalOcc / totalCap); }
+    <div class="kpi-card accent-blue"><div class="kpi-icon"><i class="fa-solid fa-bed"></i></div>
+        <div class="kpi-label">Total Capacity</div><div class="kpi-value">@totalCap</div></div>
+    <div class="kpi-card accent-amber"><div class="kpi-icon"><i class="fa-solid fa-bed-pulse"></i></div>
+        <div class="kpi-label">Occupied</div><div class="kpi-value">@totalOcc</div></div>
+    <div class="kpi-card accent-green"><div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="kpi-label">Available</div><div class="kpi-value">@(totalCap - totalOcc)</div></div>
+    <div class="kpi-card accent-purple"><div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+        <div class="kpi-label">Occupancy Rate</div><div class="kpi-value">@occPct%</div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">All Wards</h3>
+            @if (role == "Admin") {
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Ward</a>
+            }
+        </div>
+
+        <div style="overflow-x:auto;">
+        <table class="table">
+            <thead><tr><th>ID</th><th>Ward</th><th>Type</th><th>Capacity</th><th>Occupancy</th><th>Daily Charge</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var w in Model) {
+                    var pct = w.Capacity == 0 ? 0 : (int)Math.Round(100.0 * w.OccupiedBeds / w.Capacity);
+                    var color = pct >= 90 ? "var(--danger)" : (pct >= 70 ? "var(--warning)" : "var(--success)");
+                    <tr>
+                        <td><b>#@w.WardID</b></td>
+                        <td>@w.WardName</td>
+                        <td><span class="badge badge-info">@w.WardType</span></td>
+                        <td>@w.Capacity</td>
+                        <td style="min-width:200px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div style="flex:1;height:8px;background:var(--border-light);border-radius:4px;overflow:hidden;">
+                                    <div style="width:@pct%;height:100%;background:@color;"></div>
+                                </div>
+                                <span style="font-size:12px;color:@color;font-weight:600;">@w.OccupiedBeds/@w.Capacity</span>
+                            </div>
+                        </td>
+                        <td>PKR @w.DailyCharges.ToString("N0")</td>
+                        <td class="text-end">
+                            @if (role == "Admin") {
+                                <a asp-action="Edit" asp-route-id="@w.WardID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i></a>
+                                <form asp-action="Delete" asp-route-id="@w.WardID" method="post" style="display:inline;" data-confirm="Delete @w.WardName?">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

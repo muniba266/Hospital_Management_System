@@ -1,0 +1,68 @@
+@model IEnumerable<HMS.Models.Medicine>
+@{ ViewData["Title"] = "Pharmacy"; var filter = ViewBag.Filter as string ?? ""; }
+
+<div class="kpi-grid mb-2">
+    @{ var lowCount = Model.Count(m => m.Quantity <= m.ReorderLevel);
+       var expCount = Model.Count(m => m.ExpiryDate < DateTime.Today);
+       var nearExp = Model.Count(m => m.ExpiryDate >= DateTime.Today && m.ExpiryDate < DateTime.Today.AddDays(30));
+       var totalValue = Model.Sum(m => m.UnitPrice * m.Quantity); }
+    <div class="kpi-card accent-blue"><div class="kpi-icon"><i class="fa-solid fa-pills"></i></div>
+        <div class="kpi-label">Total Medicines</div><div class="kpi-value">@Model.Count()</div></div>
+    <div class="kpi-card accent-amber"><div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="kpi-label">Low Stock</div><div class="kpi-value">@lowCount</div></div>
+    <div class="kpi-card accent-purple"><div class="kpi-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+        <div class="kpi-label">Near Expiry</div><div class="kpi-value">@nearExp</div></div>
+    <div class="kpi-card accent-green"><div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="kpi-label">Inventory Value</div><div class="kpi-value" style="font-size:20px;">PKR @totalValue.ToString("N0")</div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Medicine Inventory</h3>
+            <div class="d-flex gap-1 align-center">
+                <form method="get" class="d-flex gap-1">
+                    <select name="filter" class="form-select" onchange="this.form.submit()" style="width:170px;">
+                        <option value="">All Items</option>
+                        <option value="low" selected="@(filter=="low"?"selected":null)">Low Stock</option>
+                        <option value="expiring" selected="@(filter=="expiring"?"selected":null)">Near Expiry (30d)</option>
+                        <option value="expired" selected="@(filter=="expired"?"selected":null)">Expired</option>
+                    </select>
+                </form>
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Medicine</a>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Mfr</th><th>Qty</th><th>Reorder At</th><th>Unit Price</th><th>Expiry</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model) {
+                    var rowClass = m.AlertStatus == "Expired" ? "row-danger" : (m.AlertStatus == "Low Stock" || m.AlertStatus == "Near Expiry" ? "row-warning" : "");
+                    var badgeClass = m.AlertStatus switch { "Expired" => "badge-unpaid", "Low Stock" => "badge-warning", "Near Expiry" => "badge-warning", _ => "badge-active" };
+                    <tr class="@rowClass">
+                        <td><b>#@m.MedicineID</b></td>
+                        <td>@m.MedName</td>
+                        <td>@m.Category</td>
+                        <td>@m.Manufacturer</td>
+                        <td><b>@m.Quantity</b></td>
+                        <td>@m.ReorderLevel</td>
+                        <td>PKR @m.UnitPrice.ToString("N2")</td>
+                        <td>@m.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                        <td><span class="badge @badgeClass">@m.AlertStatus</span></td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@m.MedicineID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i></a>
+                            <form asp-action="Delete" asp-route-id="@m.MedicineID" method="post" style="display:inline;" data-confirm="Delete @m.MedName?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="10" class="text-center text-muted" style="padding:30px;">No medicines.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,45 @@
+@{ ViewData["Title"] = "Reports"; }
+
+<div class="card mb-2">
+    <div class="card-body">
+        <h2 style="margin:0 0 6px;font-size:22px;">Hospital Analytics &amp; Reports</h2>
+        <p class="text-muted mb-0">Generate, view, and export reports as Excel or PDF.</p>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a class="kpi-card accent-blue" asp-action="Appointments" style="text-decoration:none;color:inherit;">
+        <div class="kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
+        <div class="kpi-label">Appointments Report</div>
+        <div class="kpi-value" style="font-size:16px;">View →</div>
+        <div class="kpi-trend">All scheduled, completed &amp; cancelled appts</div>
+    </a>
+
+    <a class="kpi-card accent-green" asp-action="Revenue" style="text-decoration:none;color:inherit;">
+        <div class="kpi-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+        <div class="kpi-label">Revenue Report</div>
+        <div class="kpi-value" style="font-size:16px;">View →</div>
+        <div class="kpi-trend">Bills, payments, outstanding</div>
+    </a>
+
+    <a class="kpi-card accent-amber" asp-action="LowStock" style="text-decoration:none;color:inherit;">
+        <div class="kpi-icon"><i class="fa-solid fa-pills"></i></div>
+        <div class="kpi-label">Pharmacy Alerts</div>
+        <div class="kpi-value" style="font-size:16px;">View →</div>
+        <div class="kpi-trend">Low stock + near-expiry meds</div>
+    </a>
+
+    <a class="kpi-card accent-purple" asp-action="DoctorWorkload" style="text-decoration:none;color:inherit;">
+        <div class="kpi-icon"><i class="fa-solid fa-user-doctor"></i></div>
+        <div class="kpi-label">Doctor Workload</div>
+        <div class="kpi-value" style="font-size:16px;">View →</div>
+        <div class="kpi-trend">Appts, prescriptions per doctor</div>
+    </a>
+
+    <a class="kpi-card accent-teal" asp-action="Demographics" style="text-decoration:none;color:inherit;">
+        <div class="kpi-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <div class="kpi-label">Patient Demographics</div>
+        <div class="kpi-value" style="font-size:16px;">View →</div>
+        <div class="kpi-trend">Age, gender, blood group</div>
+    </a>
+</div>

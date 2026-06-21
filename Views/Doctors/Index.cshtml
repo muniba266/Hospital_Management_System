@@ -1,0 +1,47 @@
+@model IEnumerable<HMS.Models.Doctor>
+@using HMS.Helpers
+@{ ViewData["Title"] = "Doctors"; var role = Context.Session.GetRole(); }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Doctors</h3>
+            <div class="d-flex gap-1 align-center">
+                <div class="search-box"><i class="fa-solid fa-search"></i>
+                    <input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                @if (role == "Admin") {
+                    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Doctor</a>
+                }
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Department</th><th>Qualification</th><th>Fee (PKR)</th><th>Phone</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model) {
+                    <tr>
+                        <td><b>#@d.DoctorID</b></td>
+                        <td>Dr. @d.FullName</td>
+                        <td>@d.Specialization</td>
+                        <td>@(d.Department?.DeptName ?? "-")</td>
+                        <td>@d.Qualification</td>
+                        <td>@d.ConsultationFee.ToString("N0")</td>
+                        <td>@d.ContactNumber</td>
+                        <td><span class="badge @(d.Status == "Active" ? "badge-active" : "badge-inactive")">@d.Status</span></td>
+                        <td class="text-end">
+                            @if (role == "Admin") {
+                                <a asp-action="Edit" asp-route-id="@d.DoctorID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i></a>
+                                <form asp-action="Delete" asp-route-id="@d.DoctorID" method="post" style="display:inline;" data-confirm="Delete Dr. @d.FullName?">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="9" class="text-center text-muted" style="padding:30px;">No doctors yet.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

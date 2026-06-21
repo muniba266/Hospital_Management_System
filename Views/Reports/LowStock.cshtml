@@ -1,0 +1,39 @@
+@model IEnumerable<HMS.Models.Medicine>
+@{ ViewData["Title"] = "Pharmacy Alerts"; }
+
+<div class="card mb-2">
+    <div class="card-body d-flex gap-1 align-center justify-between">
+        <h2 style="margin:0;font-size:20px;"><i class="fa-solid fa-pills"></i> Pharmacy Alerts</h2>
+        <div class="d-flex gap-1">
+            <a asp-action="ExportLowStockExcel" class="btn btn-success"><i class="fa-solid fa-file-excel"></i> Excel</a>
+            <a asp-action="Index" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p class="text-muted">@Model.Count() medicine(s) need attention (low stock or near expiry).</p>
+        <div style="overflow-x:auto;">
+        <table class="table">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Quantity</th><th>Reorder Level</th><th>Expiry</th><th>Alert</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model) {
+                    var rowClass = m.AlertStatus == "Expired" ? "row-danger" : (m.AlertStatus == "Low Stock" || m.AlertStatus == "Near Expiry" ? "row-warning" : "");
+                    var badgeClass = m.AlertStatus switch { "Expired" => "badge-unpaid", "Low Stock" or "Near Expiry" => "badge-warning", _ => "badge-active" };
+                    <tr class="@rowClass">
+                        <td><b>#@m.MedicineID</b></td>
+                        <td>@m.MedName</td>
+                        <td>@m.Category</td>
+                        <td><b>@m.Quantity</b></td>
+                        <td>@m.ReorderLevel</td>
+                        <td>@m.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                        <td><span class="badge @badgeClass">@m.AlertStatus</span></td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted" style="padding:30px;">All medicines OK!</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

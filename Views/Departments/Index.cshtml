@@ -1,0 +1,36 @@
+@model IEnumerable<HMS.Models.Department>
+@{ ViewData["Title"] = "Departments"; }
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">Hospital Departments</h3>
+            <div class="d-flex gap-1 align-center">
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Department</a>
+            </div>
+        </div>
+        <table class="table" id="tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Head</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model) {
+                    <tr>
+                        <td><b>#@d.DeptID</b></td>
+                        <td>@d.DeptName</td>
+                        <td>@d.Description</td>
+                        <td>@d.HeadOfDept</td>
+                        <td>@d.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@d.DeptID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen"></i></a>
+                            <form asp-action="Delete" asp-route-id="@d.DeptID" method="post" style="display:inline;" data-confirm="Delete @d.DeptName?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted" style="padding:30px;">No departments.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

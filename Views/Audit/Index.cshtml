@@ -1,0 +1,60 @@
+@model IEnumerable<HMS.Models.AuditLog>
+@{ ViewData["Title"] = "Audit Logs";
+   var modules = (List<string>)ViewBag.Modules;
+   var users = (List<string>)ViewBag.Users;
+   var module = ViewBag.Module as string ?? "";
+   var user = ViewBag.User as string ?? "";
+   var from = (DateTime)ViewBag.From; var to = (DateTime)ViewBag.To; }
+
+<div class="card mb-2">
+    <div class="card-body">
+        <h2 style="margin:0 0 6px;font-size:20px;"><i class="fa-solid fa-clipboard-check"></i> Audit Trail</h2>
+        <p class="text-muted mb-2">Showing latest 500 entries. All changes to the system are logged here.</p>
+
+        <form method="get" class="d-flex gap-1 align-center" style="flex-wrap:wrap;">
+            <div class="form-group mb-0"><label class="form-label">Module</label>
+                <select name="module" class="form-select">
+                    <option value="">All</option>
+                    @foreach (var m in modules) {
+                        <option value="@m" selected="@(m == module ? "selected" : null)">@m</option>
+                    }
+                </select></div>
+            <div class="form-group mb-0"><label class="form-label">User</label>
+                <select name="user" class="form-select">
+                    <option value="">All</option>
+                    @foreach (var u in users) {
+                        <option value="@u" selected="@(u == user ? "selected" : null)">@u</option>
+                    }
+                </select></div>
+            <div class="form-group mb-0"><label class="form-label">From</label>
+                <input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="form-group mb-0"><label class="form-label">To</label>
+                <input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div style="align-self:end;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p class="text-muted">@Model.Count() entries shown.</p>
+        <div style="overflow-x:auto;">
+        <table class="table">
+            <thead><tr><th>ID</th><th>Time</th><th>User</th><th>Module</th><th>Action</th><th>IP</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model) {
+                    <tr>
+                        <td><b>#@l.LogID</b></td>
+                        <td>@l.LogTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@l.Username</td>
+                        <td><span class="badge badge-info">@l.Module</span></td>
+                        <td>@l.Action</td>
+                        <td><code style="font-size:11px;">@l.IPAddress</code></td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted" style="padding:30px;">No audit logs.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

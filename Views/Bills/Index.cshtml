@@ -1,0 +1,59 @@
+@model IEnumerable<HMS.Models.Bill>
+@{ ViewData["Title"] = "Billing"; var status = ViewBag.Status as string ?? ""; }
+
+<div class="kpi-grid mb-2">
+    @{ var totalRev = Model.Sum(b => b.PaidAmount);
+       var pending = Model.Where(b => b.PaidStatus != "Paid").Sum(b => b.TotalAmount - b.PaidAmount);
+       var unpaidCount = Model.Count(b => b.PaidStatus == "Unpaid"); }
+    <div class="kpi-card accent-green"><div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="kpi-label">Total Revenue</div><div class="kpi-value" style="font-size:22px;">PKR @totalRev.ToString("N0")</div></div>
+    <div class="kpi-card accent-amber"><div class="kpi-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="kpi-label">Outstanding</div><div class="kpi-value" style="font-size:22px;">PKR @pending.ToString("N0")</div></div>
+    <div class="kpi-card accent-purple"><div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+        <div class="kpi-label">Total Bills</div><div class="kpi-value">@Model.Count()</div></div>
+    <div class="kpi-card accent-blue"><div class="kpi-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <div class="kpi-label">Unpaid</div><div class="kpi-value">@unpaidCount</div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <h3 style="margin:0;">All Bills</h3>
+            <div class="d-flex gap-1 align-center">
+                <form method="get">
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="width:140px;">
+                        <option value="">All</option>
+                        <option value="Paid" selected="@(status=="Paid"?"selected":null)">Paid</option>
+                        <option value="Partial" selected="@(status=="Partial"?"selected":null)">Partial</option>
+                        <option value="Unpaid" selected="@(status=="Unpaid"?"selected":null)">Unpaid</option>
+                    </select>
+                </form>
+                <div class="search-box"><i class="fa-solid fa-search"></i><input type="text" class="table-search" data-target="#tbl" placeholder="Search..." /></div>
+                <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Bill</a>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="table" id="tbl">
+            <thead><tr><th>Bill #</th><th>Date</th><th>Patient</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var b in Model) {
+                    var cls = b.PaidStatus == "Paid" ? "badge-paid" : (b.PaidStatus == "Partial" ? "badge-partial" : "badge-unpaid");
+                    <tr>
+                        <td><b>#@b.BillID</b></td>
+                        <td>@b.BillDate.ToString("yyyy-MM-dd")</td>
+                        <td>@b.Patient?.FullName</td>
+                        <td>PKR @b.TotalAmount.ToString("N0")</td>
+                        <td>PKR @b.PaidAmount.ToString("N0")</td>
+                        <td>PKR @b.Balance.ToString("N0")</td>
+                        <td><span class="badge @cls">@b.PaidStatus</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@b.BillID" class="btn btn-secondary btn-sm"><i class="fa-solid fa-eye"></i> View</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted" style="padding:30px;">No bills.</td></tr> }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

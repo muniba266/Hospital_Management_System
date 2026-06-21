@@ -1,0 +1,26 @@
+@model HMS.Models.Admission
+@{ ViewData["Title"] = "New Admission";
+   var patients = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Patients;
+   var wards = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Wards; }
+
+<div class="card" style="max-width:800px;">
+    <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-list"></i> &nbsp;New Admission</h3>
+        <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a></div>
+    <div class="card-body">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Patient *</label>
+                    <select asp-for="PatientID" class="form-select" asp-items="patients" required><option value="">-- Select Patient --</option></select></div>
+                <div class="form-group"><label class="form-label">Ward *</label>
+                    <select asp-for="WardID" class="form-select" asp-items="wards" required><option value="">-- Select Ward --</option></select></div>
+                <div class="form-group"><label class="form-label">Bed Number</label><input asp-for="BedNumber" type="number" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Admission Date *</label><input asp-for="AdmissionDate" type="datetime-local" class="form-control" required /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Reason for Admission *</label>
+                <textarea asp-for="ReasonForAdmission" class="form-control" rows="3" required></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Admit Patient</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
